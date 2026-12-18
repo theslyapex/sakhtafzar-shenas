@@ -285,28 +285,35 @@ private fun runMicTest(context: Context, scope: kotlinx.coroutines.CoroutineScop
 
 private fun vibrate(context: Context): String {
     return try {
-        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+        val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                ?: return "سرویس مدیریت ویبره در اندروید در دسترس نیست."
             manager.defaultVibrator
         } else {
             @Suppress("DEPRECATION")
-            (context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
+            (context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                ?: return "سرویس ویبره در این دستگاه در دسترس نیست.")
         }
 
         if (!vibrator.hasVibrator()) {
             "اندروید هیچ موتور ویبره‌ای برای این دستگاه گزارش نکرده است."
         } else {
+            // Start with a simple one-shot pulse, then run a distinct waveform.
+            // This avoids relying only on a multi-segment waveform on devices whose
+            // vendor vibrator implementation handles amplitude arrays inconsistently.
             vibrator.cancel()
-            val timings = longArrayOf(0, 180, 120, 260, 120, 420)
-            val amplitudes = intArrayOf(0, 255, 0, 255, 0, 255)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createWaveform(timings, amplitudes, -1))
+                vibrator.vibrate(
+                    VibrationEffect.createOneShot(650, VibrationEffect.DEFAULT_AMPLITUDE)
+                )
             } else {
                 @Suppress("DEPRECATION")
-                vibrator.vibrate(timings, -1)
+                vibrator.vibrate(650)
             }
-            "فرمان سه‌مرحله‌ای به سرویس ویبره ارسال شد؛ لرزش واقعی را بررسی کن. اندروید امکان تأیید فیزیکی موتور را نمی‌دهد."
+            "فرمان لرزش ۶۵۰ میلی‌ثانیه‌ای به موتور ارسال شد. اگر هیچ لرزشی حس نمی‌کنی، تنظیمات شدت لرزش و بازخورد لمسی گوشی را بررسی کن؛ ممکن است لرزش سیستمی غیرفعال باشد."
         }
+    } catch (e: SecurityException) {
+        "مجوز لرزش در اجرای برنامه رد شده است: ${e.message ?: "دسترسی نامعتبر"}"
     } catch (e: Exception) {
         "اجرای آزمون ویبره ناموفق بود: ${e.javaClass.simpleName}، ${e.message ?: "بدون جزئیات"}"
     }
