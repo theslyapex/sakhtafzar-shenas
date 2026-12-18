@@ -102,6 +102,7 @@ fun CameraDiagnosticsScreen(onBack: () -> Unit, onOpenLiveTest: () -> Unit, modi
                 Spacer(Modifier.width(9.dp))
                 Text("آزمون زنده دوربین", fontWeight = FontWeight.Bold)
             }
+            Spacer(Modifier.height(12.dp))
             OutlinedButton(
                 onClick = { reports = readCameraReports(context) },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
