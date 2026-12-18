@@ -19,6 +19,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -66,6 +67,8 @@ fun HardwareShenasApp() {
     var showHealthCenter by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var showExitConfirmation by remember { mutableStateOf(false) }
+    // Keep the dashboard scroll position while navigating to and from detail screens.
+    val homeListState = rememberLazyListState()
 
     val snapshot = remember { DeviceInfoReader(context).readSnapshot() }
     val details = remember { HardwareDetailsReader(context).read() }
@@ -286,6 +289,7 @@ fun HardwareShenasApp() {
                 )
 
                 LazyColumn(
+                    state = homeListState,
                     modifier = Modifier.fillMaxSize().background(
                         Brush.verticalGradient(listOf(Color(0xFF0B1421), Midnight, Color(0xFF080D16)))
                     ).padding(padding),
