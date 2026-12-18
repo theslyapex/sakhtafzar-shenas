@@ -237,7 +237,7 @@ fun HardwareShenasApp() {
                         showBenchmark = true; showBattery = false; showScreenDiagnostics = false
                         showConnectivity = false; showCameraDiagnostics = false; showCameraLiveTest = false
                         showAbout = false; showStorage = false; showPhysicalTests = false
-                        showNetworkAdvanced = false; showHealthCenter = false
+                        showNetworkAdvanced = false; showHealthCenter = false; showDeviceCare = false
                     }
                     AnimatedBottomNavigationItem(
                         label = "پشتیبانی",
