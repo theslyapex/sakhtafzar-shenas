@@ -20,6 +20,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -105,7 +107,7 @@ private fun BatteryCare() {
             if (temp == null) "نامشخص" else String.format("%.1f °C", temp), "دمای باتری")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Metric("شارژ", if (level >= 0 && scale > 0) (level * 100 / scale).toString() + "٪" else "نامشخص", Icons.Rounded.BatteryFull, Color(0xFF76D7B5), Modifier.weight(1f))
-            Metric("وضعیت حرارتی", thermal, Icons.Rounded.DeviceThermostat, Color(0xFFFFB45E), Modifier.weight(1f))
+            Metric("وضعیت حرارتی", thermal, Icons.Rounded.Thermostat, Color(0xFFFFB45E), Modifier.weight(1f))
         }
         Action("به‌روزرسانی اطلاعات", Icons.Rounded.Refresh) { refresh++ }
         SectionTitle("برنامه‌های پرمصرف", "APP USAGE INSIGHTS")
@@ -124,7 +126,7 @@ private fun BatteryCare() {
         SectionTitle("راهکارهای کاهش گرما", "THERMAL CARE")
         Info("کاهش فشار پردازشی", "بازی‌ها و برنامه‌های سنگین را هنگام شارژ یا افزایش دما متوقف کن.", Icons.Rounded.Speed)
         Info("کاهش روشنایی", "روشنایی زیاد نمایشگر و نرخ نوسازی بالا می‌توانند مصرف انرژی را افزایش دهند.", Icons.Rounded.BrightnessMedium)
-        Info("حالت ذخیره باتری", "محدودکردن فعالیت پس‌زمینه و همگام‌سازی می‌تواند به کاهش مصرف کمک کند.", Icons.Rounded.BatterySaver)
+        Info("حالت ذخیره باتری", "محدودکردن فعالیت پس‌زمینه و همگام‌سازی می‌تواند به کاهش مصرف کمک کند.", Icons.Rounded.BatteryChargingFull)
         Action("تنظیمات ذخیره باتری", Icons.Rounded.Settings) { openSettings(context, Settings.ACTION_BATTERY_SAVER_SETTINGS) }
         Warning("این بخش دما را پایش و راهکار پیشنهاد می‌کند؛ برنامه نمی‌تواند باتری را مستقیماً خنک کند.")
     }
@@ -201,7 +203,7 @@ private fun LargeFilesCare() {
     }
     CareColumn {
         Hero("تحلیل‌گر فایل‌های حجیم", "فایل‌های بزرگ در پوشه انتخابی تو شناسایی می‌شوند.", Icons.Rounded.FolderOpen, BlueAccent, files.size.toString(), "فایل پیدا شده")
-        Action(if (scanning) "در حال اسکن..." else "انتخاب پوشه و شروع اسکن", Icons.Rounded.FolderSearch, !scanning) { picker.launch(null) }
+        Action(if (scanning) "در حال اسکن..." else "انتخاب پوشه و شروع اسکن", Icons.Rounded.FolderOpen, !scanning) { picker.launch(null) }
         Text(status, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
         if (files.isNotEmpty()) {
             SectionTitle("فایل‌های بزرگ‌تر از ۱۰۰ مگابایت", "LARGE FILES")
@@ -246,7 +248,7 @@ private fun SecurityCare() {
     CareColumn {
         Hero("مرکز بررسی امنیت", "ممیزی مجوزهای حساس و منشأ نصب برنامه‌ها", Icons.Rounded.Shield, Color(0xFF76D7B5),
             if (complete) findings.size.toString() else "آماده", if (complete) "مورد نیازمند بازبینی" else "وضعیت بررسی")
-        Action(if (running) "در حال بررسی برنامه‌ها..." else "شروع بررسی امنیتی", Icons.Rounded.Policy, !running) {
+        Action(if (running) "در حال بررسی برنامه‌ها..." else "شروع بررسی امنیتی", Icons.Rounded.VerifiedUser, !running) {
             running = true
             complete = false
             scope.launch {
@@ -262,7 +264,7 @@ private fun SecurityCare() {
             findings.take(40).forEach { app ->
                 Card(Modifier.fillMaxWidth().clickable { appSettings(context, app.packageName) }, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = SurfaceDark)) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Icon(Icons.Rounded.GppMaybe, null, tint = Color(0xFFFFB45E))
+                        Icon(Icons.Rounded.ReportProblem, null, tint = Color(0xFFFFB45E))
                         Column(Modifier.weight(1f)) {
                             Text(app.label, color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(app.permissions.toString() + " مجوز حساس" + if (app.sideloaded) " • نصب خارج از فروشگاه شناخته‌شده" else "", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
