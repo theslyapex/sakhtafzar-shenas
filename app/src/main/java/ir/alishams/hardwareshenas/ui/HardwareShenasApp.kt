@@ -66,6 +66,7 @@ fun HardwareShenasApp() {
     var showNetworkAdvanced by remember { mutableStateOf(false) }
     var showHealthCenter by remember { mutableStateOf(false) }
     var showDeviceCare by remember { mutableStateOf(false) }
+    var showSupport by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var showExitConfirmation by remember { mutableStateOf(false) }
     val homeListState = rememberLazyListState()
@@ -75,7 +76,7 @@ fun HardwareShenasApp() {
     val usedRam = (details.memory.totalBytes - details.memory.availableBytes).coerceAtLeast(0L)
     val usedStorage = (details.storage.totalBytes - details.storage.availableBytes).coerceAtLeast(0L)
     val onHome = !(showSensors || showGpu || showPerformance || showBenchmark || showBattery ||
-        showScreenDiagnostics || showConnectivity || showCameraDiagnostics || showCameraLiveTest || showAbout || showStorage || showPhysicalTests || showNetworkAdvanced || showHealthCenter || showDeviceCare)
+        showScreenDiagnostics || showConnectivity || showCameraDiagnostics || showCameraLiveTest || showAbout || showStorage || showPhysicalTests || showNetworkAdvanced || showHealthCenter || showDeviceCare || showSupport)
     BackHandler(enabled = true) {
         if (onHome) {
             showExitConfirmation = true
@@ -96,6 +97,7 @@ fun HardwareShenasApp() {
                 showNetworkAdvanced -> showNetworkAdvanced = false
                 showHealthCenter -> showHealthCenter = false
                 showDeviceCare -> showDeviceCare = false
+                showSupport -> showSupport = false
             }
         }
     }
@@ -222,8 +224,14 @@ fun HardwareShenasApp() {
                         showStorage = false; showPhysicalTests = false; showNetworkAdvanced = false
                         showHealthCenter = false; showDeviceCare = false
                     }
-                    AnimatedBottomNavigationItem(label = "پشتیبانی", icon = Icons.Rounded.SupportAgent, selected = false, modifier = Modifier.weight(1f)) {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://alishams.ir/contact-center.html"))) }
+                    AnimatedBottomNavigationItem(label = "پشتیبانی", icon = Icons.Rounded.SupportAgent, selected = showSupport, modifier = Modifier.weight(1f)) {
+                        selectedTab = 3
+                        showSensors = false; showGpu = false; showPerformance = false; showBenchmark = false
+                        showBattery = false; showScreenDiagnostics = false; showConnectivity = false
+                        showCameraDiagnostics = false; showCameraLiveTest = false; showAbout = false
+                        showStorage = false; showPhysicalTests = false; showNetworkAdvanced = false
+                        showHealthCenter = false; showDeviceCare = false
+                        showSupport = true
                     }
                 }
             }
@@ -243,6 +251,7 @@ fun HardwareShenasApp() {
             showNetworkAdvanced -> NetworkAdvancedScreen(onBack = { showNetworkAdvanced = false }, modifier = Modifier.padding(padding))
             showHealthCenter -> DeviceHealthCenterScreen(onBack = { showHealthCenter = false }, modifier = Modifier.padding(padding))
             showDeviceCare -> DeviceCareCenterScreen(onBack = { showDeviceCare = false }, modifier = Modifier.padding(padding))
+            showSupport -> SupportCenterScreen(onBack = { showSupport = false }, modifier = Modifier.padding(padding))
             showCameraLiveTest -> CameraLiveTestScreen(onBack = { showCameraLiveTest = false }, modifier = Modifier.padding(padding))
             showCameraDiagnostics -> CameraDiagnosticsScreen(onBack = { showCameraDiagnostics = false }, onOpenLiveTest = { showCameraLiveTest = true }, modifier = Modifier.padding(padding))
             else -> {
