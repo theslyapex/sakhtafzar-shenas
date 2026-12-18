@@ -95,6 +95,7 @@ fun DeviceCareCenterScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 private fun BatteryCare() {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(0) }
+    var showUsageAccessGuide by remember { mutableStateOf(false) }
     val temp = remember(refresh) { batteryTemp(context) }
     val thermal = remember(refresh) { thermalLabel(context) }
     val allowed = remember(refresh) { usageAccess(context) }
@@ -113,7 +114,64 @@ private fun BatteryCare() {
         SectionTitle("برنامه‌های پرمصرف", "APP USAGE INSIGHTS")
         if (!allowed) {
             Info("دسترسی آمار مصرف لازم است", "با فعال‌کردن Usage Access می‌توانیم برنامه‌های پرمصرف ۲۴ ساعت اخیر را نمایش دهیم. این دسترسی اجازه بستن خودکار برنامه‌ها را نمی‌دهد.", Icons.Rounded.Analytics)
-            Action("فعال‌سازی دسترسی آمار مصرف", Icons.Rounded.OpenInNew) { openSettings(context, Settings.ACTION_USAGE_ACCESS_SETTINGS) }
+            Action("راهنمای فعال‌سازی دسترسی آمار مصرف", Icons.Rounded.OpenInNew) { showUsageAccessGuide = true }
+            if (showUsageAccessGuide) {
+                AlertDialog(
+                    onDismissRequest = { showUsageAccessGuide = false },
+                    icon = {
+                        Icon(Icons.Rounded.Security, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(30.dp))
+                    },
+                    title = {
+                        Text("رفع محدودیت دسترسی آمار مصرف", color = TextPrimary, fontWeight = FontWeight.Bold)
+                    },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                "اندروید برای محافظت از اطلاعات برنامه‌ها، ممکن است فعال‌سازی این دسترسی را مسدود کند. ابتدا باید محدودیت امنیتی برنامه را از تنظیمات گوشی برداری.",
+                                color = TextSecondary,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            listOf(
+                                "۱. دکمه «رفتن به اطلاعات برنامه» را بزن.",
+                                "۲. در صفحه اطلاعات سخت‌افزار شناس، منوی سه‌نقطه بالای صفحه را باز کن.",
+                                "۳. گزینه Allow restricted settings یا «اجازه تنظیمات محدودشده» را انتخاب و تأیید کن.",
+                                "۴. به سخت‌افزار شناس برگرد و دوباره فعال‌سازی دسترسی آمار مصرف را بزن.",
+                                "۵. در صفحه App usage data، گزینه Permit access to app usage data را روشن کن."
+                            ).forEach { step ->
+                                Text(step, color = TextPrimary, style = MaterialTheme.typography.bodySmall)
+                            }
+                            Text(
+                                "اگر گزینه Allow restricted settings را نمی‌بینی، مطمئن شو از صفحه اطلاعات همان برنامه وارد منوی سه‌نقطه شده‌ای.",
+                                color = Color(0xFFFFC46B),
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showUsageAccessGuide = false
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                            .setData(Uri.parse("package:" + context.packageName))
+                                    )
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent, contentColor = Midnight)
+                        ) {
+                            Text("رفتن به اطلاعات برنامه", fontWeight = FontWeight.Bold)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showUsageAccessGuide = false }) {
+                            Text("بعداً", color = CyanAccent)
+                        }
+                    },
+                    containerColor = SurfaceDark,
+                    shape = RoundedCornerShape(22.dp)
+                )
+            }
         } else if (apps.isEmpty()) {
             Info("آمار قابل‌نمایشی پیدا نشد", "پس از استفاده از برنامه‌ها، اطلاعات را دوباره به‌روزرسانی کن.", Icons.Rounded.Info)
         } else {
