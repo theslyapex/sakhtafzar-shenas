@@ -4,6 +4,15 @@ import android.content.Intent
 import android.net.Uri
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -84,98 +93,82 @@ fun HardwareShenasApp() {
     Scaffold(
         containerColor = Midnight,
         bottomBar = {
-                NavigationBar(
-                    containerColor = Color(0xFF0C1421),
-                    contentColor = TextPrimary,
-                    tonalElevation = 0.dp,
-                    windowInsets = WindowInsets.navigationBars
+            Surface(
+                color = Color(0xFF0A1320).copy(alpha = .98f),
+                tonalElevation = 0.dp,
+                shadowElevation = 18.dp,
+                border = BorderStroke(1.dp, CyanAccent.copy(alpha = .10f))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 8.dp, vertical = 7.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    NavigationBarItem(
+                    AnimatedBottomNavigationItem(
+                        label = "خانه",
+                        icon = Icons.Rounded.Dashboard,
                         selected = selectedTab == 0,
-                        onClick = {
-                            selectedTab = 0
-                            showSensors = false
-                            showGpu = false
-                            showPerformance = false
-                            showBenchmark = false
-                            showBattery = false
-                            showScreenDiagnostics = false
-                            showConnectivity = false
-                            showCameraDiagnostics = false
-                            showCameraLiveTest = false
-                            showAbout = false
-                            showStorage = false
-                            showPhysicalTests = false
-                            showNetworkAdvanced = false
-                            showHealthCenter = false
-                        },
-                        icon = { Icon(Icons.Rounded.Dashboard, null) },
-                        label = { Text("خانه") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = CyanAccent,
-                            selectedTextColor = CyanAccent,
-                            indicatorColor = CyanAccent.copy(alpha = .12f),
-                            unselectedIconColor = TextSecondary,
-                            unselectedTextColor = TextSecondary
-                        )
-                    )
-                    NavigationBarItem(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        selectedTab = 0
+                        showSensors = false
+                        showGpu = false
+                        showPerformance = false
+                        showBenchmark = false
+                        showBattery = false
+                        showScreenDiagnostics = false
+                        showConnectivity = false
+                        showCameraDiagnostics = false
+                        showCameraLiveTest = false
+                        showAbout = false
+                        showStorage = false
+                        showPhysicalTests = false
+                        showNetworkAdvanced = false
+                        showHealthCenter = false
+                    }
+                    AnimatedBottomNavigationItem(
+                        label = "پایش زنده",
+                        icon = Icons.Rounded.MonitorHeart,
                         selected = selectedTab == 1,
-                        onClick = {
-                            selectedTab = 1
-                            showSensors = false; showGpu = false; showPerformance = true
-                            showBenchmark = false; showBattery = false; showScreenDiagnostics = false
-                            showConnectivity = false; showCameraDiagnostics = false; showCameraLiveTest = false
-                            showAbout = false; showStorage = false; showPhysicalTests = false
-                            showNetworkAdvanced = false; showHealthCenter = false
-                        },
-                        icon = { Icon(Icons.Rounded.MonitorHeart, null) },
-                        label = { Text("پایش زنده") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = CyanAccent, selectedTextColor = CyanAccent,
-                            indicatorColor = CyanAccent.copy(alpha = .12f),
-                            unselectedIconColor = TextSecondary, unselectedTextColor = TextSecondary
-                        )
-                    )
-                    NavigationBarItem(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        selectedTab = 1
+                        showSensors = false; showGpu = false; showPerformance = true
+                        showBenchmark = false; showBattery = false; showScreenDiagnostics = false
+                        showConnectivity = false; showCameraDiagnostics = false; showCameraLiveTest = false
+                        showAbout = false; showStorage = false; showPhysicalTests = false
+                        showNetworkAdvanced = false; showHealthCenter = false
+                    }
+                    AnimatedBottomNavigationItem(
+                        label = "آزمایش‌ها",
+                        icon = Icons.Rounded.Speed,
                         selected = selectedTab == 2,
-                        onClick = {
-                            selectedTab = 2
-                            showSensors = false; showGpu = false; showPerformance = false
-                            showBenchmark = true; showBattery = false; showScreenDiagnostics = false
-                            showConnectivity = false; showCameraDiagnostics = false; showCameraLiveTest = false
-                            showAbout = false; showStorage = false; showPhysicalTests = false
-                            showNetworkAdvanced = false; showHealthCenter = false
-                        },
-                        icon = { Icon(Icons.Rounded.Speed, null) },
-                        label = { Text("آزمایش‌ها") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = CyanAccent, selectedTextColor = CyanAccent,
-                            indicatorColor = CyanAccent.copy(alpha = .12f),
-                            unselectedIconColor = TextSecondary, unselectedTextColor = TextSecondary
-                        )
-                    )
-
-                    NavigationBarItem(
-                        selected = selectedTab == 3,
-                        onClick = {
-                            selectedTab = 3
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://alishams.ir/contact-center.html"))
-                                )
-                            }
-                            selectedTab = 0
-                        },
-                        icon = { Icon(Icons.Rounded.SupportAgent, null) },
-                        label = { Text("پشتیبانی") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = CyanAccent, selectedTextColor = CyanAccent,
-                            indicatorColor = CyanAccent.copy(alpha = .12f),
-                            unselectedIconColor = TextSecondary, unselectedTextColor = TextSecondary
-                        )
-                    )
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        selectedTab = 2
+                        showSensors = false; showGpu = false; showPerformance = false
+                        showBenchmark = true; showBattery = false; showScreenDiagnostics = false
+                        showConnectivity = false; showCameraDiagnostics = false; showCameraLiveTest = false
+                        showAbout = false; showStorage = false; showPhysicalTests = false
+                        showNetworkAdvanced = false; showHealthCenter = false
+                    }
+                    AnimatedBottomNavigationItem(
+                        label = "پشتیبانی",
+                        icon = Icons.Rounded.SupportAgent,
+                        selected = false,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://alishams.ir/contact-center.html"))
+                            )
+                        }
+                    }
                 }
+            }
         }
     ) { padding ->
         when {
@@ -367,6 +360,101 @@ fun HardwareShenasApp() {
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun AnimatedBottomNavigationItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val haptics = LocalHapticFeedback.current
+    val iconSize by animateDpAsState(
+        targetValue = if (selected) 25.dp else 22.dp,
+        animationSpec = spring(dampingRatio = .58f, stiffness = 520f),
+        label = "navigationIconSize"
+    )
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.10f else 1f,
+        animationSpec = spring(dampingRatio = .48f, stiffness = 420f),
+        label = "navigationIconScale"
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (selected) CyanAccent else TextSecondary,
+        animationSpec = spring(stiffness = 420f),
+        label = "navigationIconTint"
+    )
+    val indicatorWidth by animateDpAsState(
+        targetValue = if (selected) 48.dp else 38.dp,
+        animationSpec = spring(dampingRatio = .62f, stiffness = 430f),
+        label = "navigationIndicatorWidth"
+    )
+
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(17.dp))
+            .clickable {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
+            .padding(vertical = 3.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .width(indicatorWidth)
+                .height(37.dp)
+                .shadow(
+                    elevation = if (selected) 8.dp else 0.dp,
+                    shape = RoundedCornerShape(13.dp),
+                    ambientColor = CyanAccent.copy(alpha = .24f),
+                    spotColor = CyanAccent.copy(alpha = .30f)
+                )
+                .clip(RoundedCornerShape(13.dp))
+                .background(
+                    if (selected) Brush.linearGradient(
+                        listOf(
+                            CyanAccent.copy(alpha = .22f),
+                            BlueAccent.copy(alpha = .16f)
+                        )
+                    ) else Brush.linearGradient(
+                        listOf(Color.Transparent, Color.Transparent)
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = iconTint,
+                modifier = Modifier
+                    .size(iconSize)
+                    .graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                        rotationZ = if (selected) -4f else 0f
+                    }
+            )
+        }
+        Text(
+            text = label,
+            color = if (selected) CyanAccent else TextSecondary,
+            fontSize = 10.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1
+        )
+        Box(
+            Modifier
+                .width(if (selected) 12.dp else 0.dp)
+                .height(2.dp)
+                .clip(CircleShape)
+                .background(CyanAccent)
+        )
     }
 }
 
