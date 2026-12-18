@@ -65,6 +65,7 @@ fun HardwareShenasApp() {
     var showPhysicalTests by remember { mutableStateOf(false) }
     var showNetworkAdvanced by remember { mutableStateOf(false) }
     var showHealthCenter by remember { mutableStateOf(false) }
+    var showDeviceCare by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var showExitConfirmation by remember { mutableStateOf(false) }
     // Keep the dashboard scroll position while navigating to and from detail screens.
@@ -75,7 +76,7 @@ fun HardwareShenasApp() {
     val usedRam = (details.memory.totalBytes - details.memory.availableBytes).coerceAtLeast(0L)
     val usedStorage = (details.storage.totalBytes - details.storage.availableBytes).coerceAtLeast(0L)
     val onHome = !(showSensors || showGpu || showPerformance || showBenchmark || showBattery ||
-        showScreenDiagnostics || showConnectivity || showCameraDiagnostics || showCameraLiveTest || showAbout || showStorage || showPhysicalTests || showNetworkAdvanced || showHealthCenter)
+        showScreenDiagnostics || showConnectivity || showCameraDiagnostics || showCameraLiveTest || showAbout || showStorage || showPhysicalTests || showNetworkAdvanced || showHealthCenter || showDeviceCare)
     BackHandler(enabled = true) {
         if (onHome) {
             showExitConfirmation = true
@@ -95,6 +96,7 @@ fun HardwareShenasApp() {
                 showPhysicalTests -> showPhysicalTests = false
                 showNetworkAdvanced -> showNetworkAdvanced = false
                 showHealthCenter -> showHealthCenter = false
+                showDeviceCare -> showDeviceCare = false
             }
         }
     }
@@ -209,6 +211,7 @@ fun HardwareShenasApp() {
                         showPhysicalTests = false
                         showNetworkAdvanced = false
                         showHealthCenter = false
+                        showDeviceCare = false
                     }
                     AnimatedBottomNavigationItem(
                         label = "پایش زنده",
@@ -221,7 +224,7 @@ fun HardwareShenasApp() {
                         showBenchmark = false; showBattery = false; showScreenDiagnostics = false
                         showConnectivity = false; showCameraDiagnostics = false; showCameraLiveTest = false
                         showAbout = false; showStorage = false; showPhysicalTests = false
-                        showNetworkAdvanced = false; showHealthCenter = false
+                        showNetworkAdvanced = false; showHealthCenter = false; showDeviceCare = false
                     }
                     AnimatedBottomNavigationItem(
                         label = "آزمایش‌ها",
@@ -265,6 +268,7 @@ fun HardwareShenasApp() {
             showPhysicalTests -> PhysicalTestsScreen(onBack = { showPhysicalTests = false }, modifier = Modifier.padding(padding))
             showNetworkAdvanced -> NetworkAdvancedScreen(onBack = { showNetworkAdvanced = false }, modifier = Modifier.padding(padding))
             showHealthCenter -> DeviceHealthCenterScreen(onBack = { showHealthCenter = false }, modifier = Modifier.padding(padding))
+            showDeviceCare -> DeviceCareCenterScreen(onBack = { showDeviceCare = false }, modifier = Modifier.padding(padding))
             showCameraLiveTest -> CameraLiveTestScreen(onBack = { showCameraLiveTest = false }, modifier = Modifier.padding(padding))
             showCameraDiagnostics -> CameraDiagnosticsScreen(
                 onBack = { showCameraDiagnostics = false },
@@ -285,7 +289,8 @@ fun HardwareShenasApp() {
                     DashboardModule("بنچمارک", "سنجش عملکرد CPU و RAM", Icons.Rounded.Speed, Color(0xFFFFC46B)) { showBenchmark = true },
                     DashboardModule("آزمایش سخت‌افزار فیزیکی", "صدا، میکروفون، ویبره و فلش", Icons.Rounded.GraphicEq, CyanAccent) { showPhysicalTests = true },
                     DashboardModule("آزمایش پیشرفته شبکه", "تأخیر اتصال و سرعت دانلود", Icons.Rounded.WifiTethering, BlueAccent) { showNetworkAdvanced = true },
-                    DashboardModule("مرکز سلامت دستگاه", "ارزیابی و گزارش PDF", Icons.Rounded.HealthAndSafety, CyanAccent) { showHealthCenter = true }
+                    DashboardModule("مرکز سلامت دستگاه", "ارزیابی و گزارش PDF", Icons.Rounded.HealthAndSafety, CyanAccent) { showHealthCenter = true },
+                    DashboardModule("مرکز بهینه‌سازی و امنیت", "باتری، RAM، فایل‌های حجیم و امنیت", Icons.Rounded.Shield, Color(0xFF76D7B5)) { showDeviceCare = true }
                 )
 
                 LazyColumn(
