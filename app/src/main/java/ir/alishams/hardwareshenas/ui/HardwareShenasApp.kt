@@ -84,7 +84,6 @@ fun HardwareShenasApp() {
     Scaffold(
         containerColor = Midnight,
         bottomBar = {
-            if (onHome) {
                 NavigationBar(
                     containerColor = Color(0xFF0C1421),
                     contentColor = TextPrimary,
@@ -93,7 +92,23 @@ fun HardwareShenasApp() {
                 ) {
                     NavigationBarItem(
                         selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
+                        onClick = {
+                            selectedTab = 0
+                            showSensors = false
+                            showGpu = false
+                            showPerformance = false
+                            showBenchmark = false
+                            showBattery = false
+                            showScreenDiagnostics = false
+                            showConnectivity = false
+                            showCameraDiagnostics = false
+                            showCameraLiveTest = false
+                            showAbout = false
+                            showStorage = false
+                            showPhysicalTests = false
+                            showNetworkAdvanced = false
+                            showHealthCenter = false
+                        },
                         icon = { Icon(Icons.Rounded.Dashboard, null) },
                         label = { Text("خانه") },
                         colors = NavigationBarItemDefaults.colors(
@@ -106,7 +121,14 @@ fun HardwareShenasApp() {
                     )
                     NavigationBarItem(
                         selected = selectedTab == 1,
-                        onClick = { selectedTab = 1; showPerformance = true },
+                        onClick = {
+                            selectedTab = 1
+                            showSensors = false; showGpu = false; showPerformance = true
+                            showBenchmark = false; showBattery = false; showScreenDiagnostics = false
+                            showConnectivity = false; showCameraDiagnostics = false; showCameraLiveTest = false
+                            showAbout = false; showStorage = false; showPhysicalTests = false
+                            showNetworkAdvanced = false; showHealthCenter = false
+                        },
                         icon = { Icon(Icons.Rounded.MonitorHeart, null) },
                         label = { Text("پایش زنده") },
                         colors = NavigationBarItemDefaults.colors(
@@ -117,7 +139,14 @@ fun HardwareShenasApp() {
                     )
                     NavigationBarItem(
                         selected = selectedTab == 2,
-                        onClick = { selectedTab = 2; showBenchmark = true },
+                        onClick = {
+                            selectedTab = 2
+                            showSensors = false; showGpu = false; showPerformance = false
+                            showBenchmark = true; showBattery = false; showScreenDiagnostics = false
+                            showConnectivity = false; showCameraDiagnostics = false; showCameraLiveTest = false
+                            showAbout = false; showStorage = false; showPhysicalTests = false
+                            showNetworkAdvanced = false; showHealthCenter = false
+                        },
                         icon = { Icon(Icons.Rounded.Speed, null) },
                         label = { Text("آزمایش‌ها") },
                         colors = NavigationBarItemDefaults.colors(
@@ -147,7 +176,6 @@ fun HardwareShenasApp() {
                         )
                     )
                 }
-            }
         }
     ) { padding ->
         when {
