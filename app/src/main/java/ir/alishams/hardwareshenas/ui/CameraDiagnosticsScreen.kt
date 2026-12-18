@@ -21,11 +21,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,11 +83,36 @@ fun CameraDiagnosticsScreen(onBack: () -> Unit, onOpenLiveTest: () -> Unit, modi
             HardwareSectionHeading("بررسی تخصصی دوربین")
             Text("اطلاعات از رابط Camera2 خود اندروید و مشخصات اعلام‌شده توسط سازنده خوانده می‌شود.",
                 color = TextSecondary, style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = onOpenLiveTest) {
-                Text("آزمون زنده دوربین", color = CyanAccent)
+            Spacer(Modifier.height(4.dp))
+            Button(
+                onClick = onOpenLiveTest,
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CyanAccent,
+                    contentColor = Midnight
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 3.dp,
+                    pressedElevation = 7.dp
+                )
+            ) {
+                Icon(Icons.Rounded.CameraAlt, contentDescription = null)
+                Spacer(Modifier.width(9.dp))
+                Text("آزمون زنده دوربین", fontWeight = FontWeight.Bold)
             }
-            TextButton(onClick = { reports = readCameraReports(context) }) {
-                Text("به‌روزرسانی اطلاعات دوربین‌ها", color = CyanAccent)
+            OutlinedButton(
+                onClick = { reports = readCameraReports(context) },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, CyanAccent.copy(alpha = .65f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = CyanAccent
+                )
+            ) {
+                Icon(Icons.Rounded.Refresh, contentDescription = null)
+                Spacer(Modifier.width(9.dp))
+                Text("به‌روزرسانی اطلاعات دوربین‌ها", fontWeight = FontWeight.SemiBold)
             }
         }
         item {
