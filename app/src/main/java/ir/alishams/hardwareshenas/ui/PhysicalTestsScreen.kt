@@ -67,7 +67,7 @@ fun PhysicalTestsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         PhysicalTestCard("بلندگو و خروجی صدا", "پخش صدای آزمایشی با فرکانس ۴۴۰ هرتز برای بررسی شنیداری بلندگو.") {
             scope.launch {
                 status = "در حال پخش صدای آزمایشی"
-                val result = withContext(Dispatchers.Default) { playTone() }
+                val result = withContext(Dispatchers.IO) { playTone() }
                 status = result
             }
         }
@@ -120,7 +120,7 @@ fun PhysicalTestsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 runMicTest(context, scope, { recording = it }, { status = it })
             } else micPermission.launch(Manifest.permission.RECORD_AUDIO)
         }
-        PhysicalTestCard("موتور ویبره", "یک الگوی لرزش کوتاه برای بررسی عملکرد موتور ویبره.") {
+        PhysicalTestCard("موتور ویبره", "دو پالس کوتاه با شدت بالا برای بررسی موتور ویبره.") {
             status = vibrate(context)
         }
         PhysicalTestCard("فلش LED", "فلش دوربین را روشن یا خاموش کن. در صورت پشتیبانی دستگاه.") {
@@ -182,7 +182,9 @@ private fun createEjectTrack(): AudioTrack? {
                 .setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
             .setBufferSizeInBytes(samples.size * 2)
             .setTransferMode(AudioTrack.MODE_STATIC).build().also { track ->
-                track.write(samples, 0, samples.size)
+                val written = track.write(samples, 0, samples.size)
+                check(written == samples.size) { "AudioTrack write failed: $written" }
+                check(track.state == AudioTrack.STATE_INITIALIZED) { "AudioTrack not initialized after data load: ${track.state}" }
                 track.setLoopPoints(0, samples.size - 1, -1)
             }
     } catch (_: Exception) { null }
@@ -197,8 +199,6 @@ private fun playTone(): String {
         return "تنظیمات خروجی صدا روی این دستگاه پشتیبانی نمی‌شود (کد $minBuffer)"
     }
 
-    // Prepare the complete signal before starting playback. This avoids starting an
-    // empty streaming track and then immediately releasing it after queued writes.
     val samples = ShortArray(sampleRate * 2) { i ->
         (sin(2.0 * PI * 440.0 * i / sampleRate) * Short.MAX_VALUE * 0.18).toInt().toShort()
     }
@@ -223,13 +223,14 @@ private fun playTone(): String {
             .build()
 
         val audio = track
-        if (audio.state != AudioTrack.STATE_INITIALIZED) {
-            error("AudioTrack initialization failed (state=${audio.state})")
-        }
-
+        // MODE_STATIC reports STATE_NO_STATIC_DATA (2) until the PCM samples are written.
+        // Checking STATE_INITIALIZED before write incorrectly rejects a healthy track.
         val written = audio.write(samples, 0, samples.size)
         if (written != samples.size) {
             error("AudioTrack write failed (written=$written, expected=${samples.size})")
+        }
+        if (audio.state != AudioTrack.STATE_INITIALIZED) {
+            error("AudioTrack initialization failed after data load (state=${audio.state})")
         }
 
         audio.setVolume(0.7f)
@@ -238,7 +239,6 @@ private fun playTone(): String {
             error("AudioTrack did not enter PLAYING state")
         }
 
-        // Keep the track alive for the full two-second test signal.
         Thread.sleep(2000)
         "سیگنال آزمایشی ۴۴۰ هرتز پخش شد. لطفاً شنیدن صدای بوق را بررسی کن؛ برنامه نمی‌تواند سلامت فیزیکی بلندگو را تأیید کند."
     } catch (e: Exception) {
@@ -298,19 +298,27 @@ private fun vibrate(context: Context): String {
         if (!vibrator.hasVibrator()) {
             "اندروید هیچ موتور ویبره‌ای برای این دستگاه گزارش نکرده است."
         } else {
-            // Start with a simple one-shot pulse, then run a distinct waveform.
-            // This avoids relying only on a multi-segment waveform on devices whose
-            // vendor vibrator implementation handles amplitude arrays inconsistently.
             vibrator.cancel()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                // Use explicit maximum amplitude instead of DEFAULT_AMPLITUDE, which
+                // some vendor implementations may map to a barely perceptible pulse.
                 vibrator.vibrate(
-                    VibrationEffect.createOneShot(650, VibrationEffect.DEFAULT_AMPLITUDE)
+                    VibrationEffect.createWaveform(
+                        longArrayOf(0, 300, 120, 300),
+                        intArrayOf(0, 255, 0, 255),
+                        -1
+                    )
                 )
             } else {
                 @Suppress("DEPRECATION")
-                vibrator.vibrate(650)
+                vibrator.vibrate(longArrayOf(0, 300, 120, 300), -1)
             }
-            "فرمان لرزش ۶۵۰ میلی‌ثانیه‌ای به موتور ارسال شد. اگر هیچ لرزشی حس نمی‌کنی، تنظیمات شدت لرزش و بازخورد لمسی گوشی را بررسی کن؛ ممکن است لرزش سیستمی غیرفعال باشد."
+            val amplitudeInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && vibrator.hasAmplitudeControl()) {
+                "کنترل دامنه شدت پشتیبانی می‌شود"
+            } else {
+                "شدت توسط سیستم دستگاه کنترل می‌شود"
+            }
+            "الگوی دوپالسی به موتور ویبره ارسال شد؛ $amplitudeInfo. اگر لرزش احساس نمی‌شود، تنظیمات شدت لرزش و بازخورد لمسی سیستم را بررسی کن."
         }
     } catch (e: SecurityException) {
         "مجوز لرزش در اجرای برنامه رد شده است: ${e.message ?: "دسترسی نامعتبر"}"
