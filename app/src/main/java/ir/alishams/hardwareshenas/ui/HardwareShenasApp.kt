@@ -1,5 +1,6 @@
 package ir.alishams.hardwareshenas.ui
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 
@@ -64,6 +65,7 @@ fun HardwareShenasApp() {
     var showNetworkAdvanced by remember { mutableStateOf(false) }
     var showHealthCenter by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showExitConfirmation by remember { mutableStateOf(false) }
 
     val snapshot = remember { DeviceInfoReader(context).readSnapshot() }
     val details = remember { HardwareDetailsReader(context).read() }
@@ -71,23 +73,99 @@ fun HardwareShenasApp() {
     val usedStorage = (details.storage.totalBytes - details.storage.availableBytes).coerceAtLeast(0L)
     val onHome = !(showSensors || showGpu || showPerformance || showBenchmark || showBattery ||
         showScreenDiagnostics || showConnectivity || showCameraDiagnostics || showCameraLiveTest || showAbout || showStorage || showPhysicalTests || showNetworkAdvanced || showHealthCenter)
-    BackHandler(enabled = !onHome) {
-        when {
-            showCameraLiveTest -> showCameraLiveTest = false
-            showCameraDiagnostics -> showCameraDiagnostics = false
-            showAbout -> showAbout = false
-            showStorage -> showStorage = false
-            showSensors -> showSensors = false
-            showGpu -> showGpu = false
-            showPerformance -> { showPerformance = false; selectedTab = 0 }
-            showBenchmark -> { showBenchmark = false; selectedTab = 0 }
-            showBattery -> showBattery = false
-            showScreenDiagnostics -> showScreenDiagnostics = false
-            showConnectivity -> showConnectivity = false
-            showPhysicalTests -> showPhysicalTests = false
-            showNetworkAdvanced -> showNetworkAdvanced = false
-            showHealthCenter -> showHealthCenter = false
+    BackHandler(enabled = true) {
+        if (onHome) {
+            showExitConfirmation = true
+        } else {
+            when {
+                showCameraLiveTest -> showCameraLiveTest = false
+                showCameraDiagnostics -> showCameraDiagnostics = false
+                showAbout -> showAbout = false
+                showStorage -> showStorage = false
+                showSensors -> showSensors = false
+                showGpu -> showGpu = false
+                showPerformance -> { showPerformance = false; selectedTab = 0 }
+                showBenchmark -> { showBenchmark = false; selectedTab = 0 }
+                showBattery -> showBattery = false
+                showScreenDiagnostics -> showScreenDiagnostics = false
+                showConnectivity -> showConnectivity = false
+                showPhysicalTests -> showPhysicalTests = false
+                showNetworkAdvanced -> showNetworkAdvanced = false
+                showHealthCenter -> showHealthCenter = false
+            }
         }
+    }
+
+    if (showExitConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showExitConfirmation = false },
+            icon = {
+                Box(
+                    Modifier
+                        .size(54.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            Brush.linearGradient(
+                                listOf(CyanAccent.copy(alpha = .22f), BlueAccent.copy(alpha = .16f))
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Rounded.ExitToApp,
+                        contentDescription = null,
+                        tint = CyanAccent,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+            },
+            title = {
+                Text(
+                    "خروج از سخت‌افزار شناس؟",
+                    color = TextPrimary,
+                    fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
+            text = {
+                Text(
+                    "آیا می‌خواهید از سخت‌افزار شناس خارج شوید؟",
+                    color = TextSecondary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showExitConfirmation = false
+                        (context as? Activity)?.finish()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFB94755),
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(13.dp)
+                ) {
+                    Text("بله، خروج", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = { showExitConfirmation = false },
+                    border = BorderStroke(1.dp, CyanAccent.copy(alpha = .45f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = CyanAccent),
+                    shape = RoundedCornerShape(13.dp)
+                ) {
+                    Text("خیر، ادامه برنامه", fontWeight = FontWeight.Bold)
+                }
+            },
+            shape = RoundedCornerShape(26.dp),
+            containerColor = Color(0xFF111D2B),
+            iconContentColor = CyanAccent,
+            titleContentColor = TextPrimary,
+            textContentColor = TextSecondary,
+            tonalElevation = 12.dp
+        )
     }
 
     Scaffold(
