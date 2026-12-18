@@ -285,40 +285,43 @@ private fun runMicTest(context: Context, scope: kotlinx.coroutines.CoroutineScop
 
 private fun vibrate(context: Context): String {
     return try {
-        val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val vibrator: Vibrator
+        val hardwareInfo: String
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
                 ?: return "سرویس مدیریت ویبره در اندروید در دسترس نیست."
-            manager.defaultVibrator
+            val ids = manager.vibratorIds
+            vibrator = manager.defaultVibrator
+            hardwareInfo = "شناسه‌های موتور ویبره: ${if (ids.isEmpty()) "گزارش نشده" else ids.joinToString()}"
         } else {
             @Suppress("DEPRECATION")
-            (context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            vibrator = (context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
                 ?: return "سرویس ویبره در این دستگاه در دسترس نیست.")
+            hardwareInfo = "شناسه موتور ویبره در این نسخه اندروید قابل گزارش نیست."
         }
 
         if (!vibrator.hasVibrator()) {
-            "اندروید هیچ موتور ویبره‌ای برای این دستگاه گزارش نکرده است."
+            "سیستم‌عامل وجود موتور ویبره را تأیید نمی‌کند. $hardwareInfo"
         } else {
             vibrator.cancel()
+            val amplitudeSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && vibrator.hasAmplitudeControl()
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                // Use explicit maximum amplitude instead of DEFAULT_AMPLITUDE, which
-                // some vendor implementations may map to a barely perceptible pulse.
-                vibrator.vibrate(
-                    VibrationEffect.createWaveform(
-                        longArrayOf(0, 300, 120, 300),
-                        intArrayOf(0, 255, 0, 255),
-                        -1
-                    )
-                )
+                // A long one-shot pulse is the most compatible baseline. Some vendor
+                // implementations ignore complex waveforms but still execute one-shot effects.
+                vibrator.vibrate(VibrationEffect.createOneShot(1100L, 255))
             } else {
                 @Suppress("DEPRECATION")
-                vibrator.vibrate(longArrayOf(0, 300, 120, 300), -1)
+                vibrator.vibrate(1100L)
             }
-            val amplitudeInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && vibrator.hasAmplitudeControl()) {
-                "کنترل دامنه شدت پشتیبانی می‌شود"
+
+            val amplitudeInfo = if (amplitudeSupported) {
+                "کنترل شدت سخت‌افزاری پشتیبانی می‌شود"
             } else {
-                "شدت توسط سیستم دستگاه کنترل می‌شود"
+                "شدت پالس را سیستم‌عامل و سازنده گوشی تعیین می‌کند"
             }
-            "الگوی دوپالسی به موتور ویبره ارسال شد؛ $amplitudeInfo. اگر لرزش احساس نمی‌شود، تنظیمات شدت لرزش و بازخورد لمسی سیستم را بررسی کن."
+            "فرمان لرزش پیوسته ۱٫۱ ثانیه‌ای ارسال شد. $amplitudeInfo. $hardwareInfo اگر هیچ لرزشی حس نمی‌کنی، تنظیمات بازخورد لمسی HyperOS را بررسی کن."
         }
     } catch (e: SecurityException) {
         "مجوز لرزش در اجرای برنامه رد شده است: ${e.message ?: "دسترسی نامعتبر"}"
