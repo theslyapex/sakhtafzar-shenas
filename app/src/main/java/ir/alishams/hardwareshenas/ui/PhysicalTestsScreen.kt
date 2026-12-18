@@ -193,11 +193,14 @@ private fun playTone(): String {
     val channelMask = AudioFormat.CHANNEL_OUT_MONO
     val encoding = AudioFormat.ENCODING_PCM_16BIT
     val minBuffer = AudioTrack.getMinBufferSize(sampleRate, channelMask, encoding)
-    if (minBuffer <= 0) return "تنظیمات خروجی صدا روی این دستگاه پشتیبانی نمی‌شود (کد $minBuffer)"
+    if (minBuffer <= 0) {
+        return "تنظیمات خروجی صدا روی این دستگاه پشتیبانی نمی‌شود (کد $minBuffer)"
+    }
 
-    val chunkFrames = sampleRate / 4
-    val chunk = ShortArray(chunkFrames) { i ->
-        (sin(2.0 * PI * 440.0 * i / sampleRate) * Short.MAX_VALUE * 0.25).toInt().toShort()
+    // Prepare the complete signal before starting playback. This avoids starting an
+    // empty streaming track and then immediately releasing it after queued writes.
+    val samples = ShortArray(sampleRate * 2) { i ->
+        (sin(2.0 * PI * 440.0 * i / sampleRate) * Short.MAX_VALUE * 0.18).toInt().toShort()
     }
     var track: AudioTrack? = null
     return try {
@@ -206,6 +209,7 @@ private fun playTone(): String {
             .setSampleRate(sampleRate)
             .setChannelMask(channelMask)
             .build()
+
         track = AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -214,8 +218,8 @@ private fun playTone(): String {
                     .build()
             )
             .setAudioFormat(format)
-            .setBufferSizeInBytes(maxOf(minBuffer, chunk.size * 2) * 2)
-            .setTransferMode(AudioTrack.MODE_STREAM)
+            .setBufferSizeInBytes(maxOf(minBuffer, samples.size * 2))
+            .setTransferMode(AudioTrack.MODE_STATIC)
             .build()
 
         val audio = track
@@ -223,20 +227,20 @@ private fun playTone(): String {
             error("AudioTrack initialization failed (state=${audio.state})")
         }
 
+        val written = audio.write(samples, 0, samples.size)
+        if (written != samples.size) {
+            error("AudioTrack write failed (written=$written, expected=${samples.size})")
+        }
+
+        audio.setVolume(0.7f)
         audio.play()
         if (audio.playState != AudioTrack.PLAYSTATE_PLAYING) {
             error("AudioTrack did not enter PLAYING state")
         }
 
-        var totalWritten = 0
-        repeat(8) {
-            val written = audio.write(chunk, 0, chunk.size, AudioTrack.WRITE_BLOCKING)
-            if (written < 0) error("AudioTrack write failed (code=$written)")
-            if (written != chunk.size) error("Incomplete audio write ($written/${chunk.size})")
-            totalWritten += written
-        }
-        if (totalWritten == 0) "هیچ داده صوتی پخش نشد."
-        else "سیگنال آزمایشی ارسال شد. لطفاً شنیدن صدای بوق را بررسی کن؛ برنامه نمی‌تواند سلامت فیزیکی بلندگو را تأیید کند."
+        // Keep the track alive for the full two-second test signal.
+        Thread.sleep(2000)
+        "سیگنال آزمایشی ۴۴۰ هرتز پخش شد. لطفاً شنیدن صدای بوق را بررسی کن؛ برنامه نمی‌تواند سلامت فیزیکی بلندگو را تأیید کند."
     } catch (e: Exception) {
         "پخش صدا ناموفق بود: ${e.javaClass.simpleName}، ${e.message ?: "بدون جزئیات"}"
     } finally {
